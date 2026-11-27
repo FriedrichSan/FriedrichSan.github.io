@@ -65,9 +65,9 @@ export const noteGroups = [
   {
     id: "vmrt",
     number: 2,
-    title: "VMRT",
-    subtitle: "varieties of minimal rational tangents",
-    symbol: "V",
+    title: "Odds and ends",
+    subtitle: "assorted topics",
+    symbol: "O",
     parameter: 1,
   },
 ] as const;
@@ -92,6 +92,16 @@ export const talks: Talk[] = [
     category: "birational",
     abstract: "Revised by GPT6 Astra Model and me, now covering Chapters 1–6 and Appendices A–D. Be careful: the revised version is very terse.",
     href: "/notes/bgr.pdf",
+  },
+  {
+    id: "complex-contact-structures",
+    title: "Complex Contact Structures",
+    event: "Reading notes",
+    date: "2026",
+    kind: "note",
+    category: "vmrt",
+    abstract: "Proofs and calculations following the annotated Fano contact reading notes.",
+    href: "/notes/complex-contact-structures.pdf",
   },
   {
     id: "hilbert-schemes",
