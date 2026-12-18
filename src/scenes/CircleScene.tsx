@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from "react";
-import { papers, type Work } from "@/config";
+import { papers, paperNotes, type Work } from "@/config";
 import {
   useStage,
   easeInOutCubic,
@@ -22,12 +22,17 @@ interface Props {
 export const CircleScene: React.FC<Props> = ({ onBack }) => {
   const [selected, setSelected] = useState<Work | null>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const noteRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const pauseRef = useRef(false);
   const rotRef = useRef(0);
   const lastRef = useRef<number | null>(null);
 
   const n = papers.length;
   const baseAngles = papers.map((_, i) => -Math.PI / 2 + (i * 2 * Math.PI) / n);
+  const noteN = paperNotes.length;
+  const innerBaseAngles = paperNotes.map(
+    (_, i) => Math.PI / 2 + (i * 2 * Math.PI) / Math.max(noteN, 1)
+  );
 
   const draw = useCallback(
     (ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => {
@@ -65,6 +70,17 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
       }
       strokePath(ctx, pts, RED, 2.8);
 
+      const RInner = R * 0.56;
+      ctx.save();
+      ctx.globalAlpha = 0.24;
+      ctx.strokeStyle = RED;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 7]);
+      ctx.beginPath();
+      ctx.arc(cx0, cy0, RInner, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
       // --- items on the circle ---
       const revealT = ZOOM_OUT + SEG_T;
       papers.forEach((_, i) => {
@@ -99,8 +115,37 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
         void px;
         void py;
       });
+
+      paperNotes.forEach((_, i) => {
+        const el = noteRefs.current[i];
+        if (!el) return;
+        const appear = clamp01((t - revealT - 0.25 - i * 0.16) / 0.5);
+        const th = innerBaseAngles[i] + rot;
+        const lx = cx0 + RInner * Math.cos(th);
+        const ly = cy0 + RInner * Math.sin(th);
+        const c = Math.cos(th);
+        let transform = "translate(-50%,-50%)";
+        let textAlign: "left" | "right" | "center" = "center";
+        if (c > 0.35) {
+          transform = "translate(10px,-50%)";
+          textAlign = "left";
+        } else if (c < -0.35) {
+          transform = "translate(calc(-100% - 10px),-50%)";
+          textAlign = "right";
+        } else if (Math.sin(th) < 0) {
+          transform = "translate(-50%, 12px)";
+        } else {
+          transform = "translate(-50%, calc(-100% - 10px))";
+        }
+        el.style.left = `${lx}px`;
+        el.style.top = `${ly}px`;
+        el.style.transform = transform;
+        el.style.textAlign = textAlign;
+        el.style.opacity = String(easeOutCubic(appear));
+        el.style.pointerEvents = appear > 0.6 ? "auto" : "none";
+      });
     },
-    [baseAngles, n]
+    [baseAngles, innerBaseAngles, n, noteN]
   );
 
   const canvasRef = useStage(draw);
@@ -122,6 +167,23 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
           style={{ textShadow: "0 0 6px #f6f1e6, 0 0 3px #f6f1e6" }}
         >
           <span className="mr-1 not-italic text-red-800/70">{i + 1}.</span>
+          {p.title}
+        </button>
+      ))}
+
+      {paperNotes.map((p, i) => (
+        <button
+          key={`note-${p.title}`}
+          ref={(el) => {
+            noteRefs.current[i] = el;
+          }}
+          onClick={() => setSelected(p)}
+          onMouseEnter={() => (pauseRef.current = true)}
+          onMouseLeave={() => (pauseRef.current = false)}
+          className="absolute max-w-[180px] font-serif text-[12px] italic leading-snug text-stone-600 opacity-0 transition-colors hover:text-red-800"
+          style={{ textShadow: "0 0 6px #f6f1e6, 0 0 3px #f6f1e6" }}
+        >
+          <span className="mr-1 not-italic text-red-800/70">note.</span>
           {p.title}
         </button>
       ))}
@@ -155,7 +217,7 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
           href={selected?.href}
           className="italic text-stone-800 underline decoration-stone-400 underline-offset-4 hover:decoration-stone-800"
         >
-          read the paper →
+          {selected?.venue === "Companion note" ? "read the note →" : "read the paper →"}
         </a>
       </Card>
     </div>

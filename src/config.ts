@@ -38,6 +38,18 @@ export const papers: Work[] = [
   },
 ];
 
+// Notes shown on the inner circle of the E ≅ P¹ papers scene.
+export const paperNotes: Work[] = [
+  {
+    title: "Volume bound for vanishing orders",
+    venue: "Companion note",
+    year: "2026",
+    abstract:
+      "Jets and the Seshadri constant. Notes on Section 5 of Log abundance via pluricanonical nonvanishing.",
+    href: "/notes/volume-bound-for-vanishing-orders.pdf",
+  },
+];
+
 // Talk 与 Note —— 按主题排布在 strict transform 展开的 curve family 上。
 // 每个 note 用 category 指定它属于哪个方向，没写的会归到 "Other"。
 export interface Talk {
