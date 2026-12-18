@@ -26,7 +26,17 @@ export interface Work {
   href: string;
 }
 
-export const papers: Work[] = [];
+export const papers: Work[] = [
+  {
+    title: "Log abundance via pluricanonical nonvanishing",
+    coauthors: "with Zhengyu Hu and Kefeng Liu",
+    venue: "arXiv:2612.25116v1",
+    year: "2026",
+    abstract:
+      "We give a short proof of the good minimal model theorem over C, combining OpenAI's nonvanishing argument with the Cao–Păun extension theorem for dlt pairs. A log canonical pair (X, B) with an R-boundary, projective over a quasi-projective variety Z, has a good minimal model over Z if K_X + B is pseudo-effective over Z. For smooth projective X with K_X pseudo-effective, we deduce pluricanonical nonvanishing from the existence of good minimal models in lower dimensions. If κ(X) = -∞, ordinary jets on a projective bundle over X × X give divisors on X whose multiplicities exceed a volume bound.",
+    href: "https://arxiv.org/abs/2612.25116v1",
+  },
+];
 
 // Talk 与 Note —— 按主题排布在 strict transform 展开的 curve family 上。
 // 每个 note 用 category 指定它属于哪个方向，没写的会归到 "Other"。
