@@ -2,7 +2,10 @@ import path from "path"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 
-// https://vite.dev/config/
+import { syncMinimalPapers } from "./scripts/minimalPapers"
+
+syncMinimalPapers(path.resolve(__dirname, "public/minimal.html"))
+
 export default defineConfig({
   base: '/',
   plugins: [react()],

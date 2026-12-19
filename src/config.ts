@@ -16,37 +16,49 @@ export const site = {
   ],
 };
 
-// 论文与工作 —— 排布在 exceptional curve 拉成的圆周上（E ≅ P¹）
+// 论文编号决定圆周上的位置。新增论文请使用新的正整数 id，不必调整旧编号。
+// 每篇论文的附注只放在它的 notes 里。极简版的 Papers 也从这里生成。
 export interface Work {
+  id: number;
   title: string;
+  kind: string;
+  year: number;
   coauthors?: string;
-  venue: string;
-  year: string;
-  abstract: string;
   href: string;
+  label: string;
+  abstract?: string;
+  notes?: {
+    section?: string;
+    title: string;
+    href: string;
+    abstract?: string;
+  }[];
+}
+
+export function paperSymbol(p: Work) {
+  return "P" + String(p.id).replace(/\d/g, (n) => "₀₁₂₃₄₅₆₇₈₉"[Number(n)]);
 }
 
 export const papers: Work[] = [
   {
+    id: 1,
     title: "Log abundance via pluricanonical nonvanishing",
-    coauthors: "with Zhengyu Hu and Kefeng Liu",
-    venue: "arXiv:2612.25116v1",
-    year: "2026",
-    abstract:
-      "We give a short proof of the good minimal model theorem over C, combining OpenAI's nonvanishing argument with the Cao–Păun extension theorem for dlt pairs. A log canonical pair (X, B) with an R-boundary, projective over a quasi-projective variety Z, has a good minimal model over Z if K_X + B is pseudo-effective over Z. For smooth projective X with K_X pseudo-effective, we deduce pluricanonical nonvanishing from the existence of good minimal models in lower dimensions. If κ(X) = -∞, ordinary jets on a projective bundle over X × X give divisors on X whose multiplicities exceed a volume bound.",
+    kind: "Preprint",
+    year: 2026,
+    coauthors: "Zhengyu Hu and Kefeng Liu",
     href: "https://arxiv.org/abs/2612.25116v1",
-  },
-];
-
-// Notes shown on the inner circle of the E ≅ P¹ papers scene.
-export const paperNotes: Work[] = [
-  {
-    title: "Volume bound for vanishing orders",
-    venue: "Companion note",
-    year: "2026",
+    label: "arXiv:2612.25116",
     abstract:
-      "Jets and the Seshadri constant. Notes on Section 5 of Log abundance via pluricanonical nonvanishing.",
-    href: "/notes/volume-bound-for-vanishing-orders.pdf",
+      "We give a short proof of the good minimal model theorem over ℂ, combining OpenAI’s nonvanishing argument with the Cao–Păun extension theorem for dlt pairs. A log canonical pair (*X*, *B*) with an ℝ-boundary, projective over a quasi-projective variety *Z*, has a good minimal model over *Z* if *K*_{X} + *B* is pseudo-effective over *Z*. For smooth projective *X* with *K*_{X} pseudo-effective, we deduce pluricanonical nonvanishing from the existence of good minimal models in lower dimensions. If κ(*X*) = −∞, ordinary jets on a projective bundle over *X* × *X* give divisors on *X* whose multiplicities exceed a volume bound.",
+    notes: [
+      {
+        section: "§ 5",
+        title: "Volume bound for vanishing orders",
+        abstract:
+          "Jets and the Seshadri constant. Notes on Section 5 of Log abundance via pluricanonical nonvanishing.",
+        href: "/notes/volume-bound-for-vanishing-orders.pdf",
+      },
+    ],
   },
 ];
 

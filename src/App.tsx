@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { site } from "@/config";
+import { site, papers } from "@/config";
 import { NodeScene } from "@/scenes/NodeScene";
 import { BlowupScene } from "@/scenes/BlowupScene";
 import { CircleScene } from "@/scenes/CircleScene";
@@ -16,6 +16,7 @@ const chapter: Record<Scene, { num: string; mark: string; label: string }> = {
 };
 
 const getInitialScene = (): Scene => {
+  if (papers.some((p) => location.hash === "#p" + p.id)) return "circle";
   const standalonePreview = import.meta.env.VITE_FAMILY_PREVIEW === "true";
   if (!import.meta.env.DEV && !standalonePreview) return "node";
 
@@ -28,15 +29,22 @@ function App() {
   const initialScene = getInitialScene();
   const [scene, setScene] = useState<Scene>(initialScene);
   const [resolvedSeen, setResolvedSeen] = useState(
-    initialScene === "family" || initialScene === "blowup"
+    initialScene !== "node"
   );
+
+  function leavePapers(to: "node" | "blowup") {
+    if (scene === "circle" && /^#p\d+$/.test(location.hash)) {
+      history.replaceState(history.state, "", location.href.split("#")[0]);
+    }
+    setScene(to);
+  }
 
   return (
     <div className="relative h-full w-full">
       {/* header */}
       <header className={`site-header pointer-events-none absolute left-0 right-0 top-0 z-40 flex items-baseline justify-between px-6 py-4 ${scene === "family" ? "family-header" : ""}`}>
         <button
-          onClick={() => setScene("node")}
+          onClick={() => leavePapers("node")}
           className="site-name pointer-events-auto text-stone-800 hover:text-red-800"
         >
           {site.name}
@@ -54,7 +62,7 @@ function App() {
         </div>
       </header>
 
-      {scene !== "family" && (
+      {scene !== "family" && scene !== "circle" && (
         <div className="scene-watermark" aria-hidden="true">
           {chapter[scene].mark}
         </div>
@@ -72,7 +80,7 @@ function App() {
               onBack={() => setScene("node")}
             />
           )}
-          {scene === "circle" && <CircleScene onBack={() => setScene("blowup")} />}
+          {scene === "circle" && <CircleScene onBack={() => leavePapers("blowup")} />}
           {scene === "family" && <FamilyScene onBack={() => setScene("blowup")} />}
         </div>
       </main>
