@@ -15,6 +15,8 @@ import { Card } from "@/components/Card";
 const SEG_T = 1.7;
 const ZOOM_OUT = 0.6;
 const MENU_ID = "p1-paper-note-menu";
+// grace period so the pointer can travel from the orbiting note to the menu
+const HOVER_CLOSE_DELAY = 1000;
 
 interface Props {
   onBack: () => void;
@@ -29,6 +31,7 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
   const clusterRef = useRef<HTMLDivElement | null>(null);
   const controlRef = useRef<HTMLButtonElement | null>(null);
   const stemRef = useRef<HTMLSpanElement | null>(null);
+  const hoverCloseTimer = useRef<number | null>(null);
   const pauseRef = useRef(false);
   const rotRef = useRef(0);
   const lastRef = useRef<number | null>(null);
@@ -133,7 +136,36 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [pinned]);
 
+  const cancelHoverClose = () => {
+    if (hoverCloseTimer.current !== null) {
+      window.clearTimeout(hoverCloseTimer.current);
+      hoverCloseTimer.current = null;
+    }
+  };
+
+  const openOnHover = () => {
+    cancelHoverClose();
+    setHovered(true);
+  };
+
+  const closeOnHoverLeave = () => {
+    cancelHoverClose();
+    hoverCloseTimer.current = window.setTimeout(() => {
+      hoverCloseTimer.current = null;
+      setHovered(false);
+    }, HOVER_CLOSE_DELAY);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (hoverCloseTimer.current !== null) {
+        window.clearTimeout(hoverCloseTimer.current);
+      }
+    };
+  }, []);
+
   const closeMenu = () => {
+    cancelHoverClose();
     setPinned(false);
     setHovered(false);
     setFocused(false);
@@ -148,8 +180,8 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
         ref={clusterRef}
         className={`p1-cluster ${ready ? "is-ready" : ""}`}
         data-open={expanded}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onMouseEnter={openOnHover}
+        onMouseLeave={closeOnHoverLeave}
         onFocusCapture={() => setFocused(true)}
         onBlurCapture={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -187,7 +219,13 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
           style={{ backgroundColor: RED }}
         />
 
-        <div id={MENU_ID} className="p1-menu" role="menu">
+        <div
+          id={MENU_ID}
+          className="p1-menu"
+          role="menu"
+          onMouseEnter={openOnHover}
+          onMouseLeave={closeOnHoverLeave}
+        >
           {entries.map(({ key, prefix, item, note }) => (
             <button
               key={key}
