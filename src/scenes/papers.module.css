@@ -114,9 +114,8 @@
 .browse ol i, .browse [aria-current=true] { color: var(--accent); }
 .browse small { grid-column: 2; color: var(--muted); font: normal .84rem/1.5 var(--sans); }
 
-.scene footer { margin-top: auto; position: relative; min-height: 76px; display: flex; align-items: center; justify-content: center; color: var(--muted); gap: 2em; }
-.scene footer button { font-style: italic; gap: .5em; }
-.scene footer svg { width: 15px; height: 15px; }
+.scene footer { margin-top: auto; position: relative; min-height: 76px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.scene footer button { font-style: italic; }
 .scene footer span { position: absolute; right: 32px; font: italic 1.08rem var(--book); }
 
 @media (min-width: 881px) and (max-width: 1050px) {

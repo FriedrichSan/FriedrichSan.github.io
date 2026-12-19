@@ -134,8 +134,6 @@ function Bibliography({ paper, select }: { paper: Work; select: (p: Work) => voi
 
 export function CircleScene({ onBack }: { onBack: () => void }) {
   const [paper, setPaper] = useState(paperFromHash);
-  const [replay, setReplay] = useState(0);
-  const area = useRef<HTMLDivElement>(null);
   useEffect(() => {
     function change() { setPaper(paperFromHash()); }
     window.addEventListener("hashchange", change);
@@ -149,10 +147,10 @@ export function CircleScene({ onBack }: { onBack: () => void }) {
     }
   }
   return (
-    <div ref={area} className={styles.scene}>
+    <div className={styles.scene}>
       {paper ? (
         <div className={styles.body}>
-          <PaperCircle key={replay} paper={paper} select={select} />
+          <PaperCircle paper={paper} select={select} />
           <article id="paper-details" aria-labelledby="paper-title">
             <div className={styles.byline}>
               <div className={styles.meta}>
@@ -166,14 +164,6 @@ export function CircleScene({ onBack }: { onBack: () => void }) {
       ) : <p className="m-auto italic">I have no papers yet.</p>}
       <footer>
         <button onClick={onBack}>← back to the resolution</button>
-        {paper && <button onClick={() => {
-          area.current?.scrollTo(0, 0);
-          setReplay(replay + 1);
-        }}>
-          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.45"
-            strokeLinecap="round" strokeLinejoin="round"><path d="M2.6 2.8v5.1h5.1M2.8 7.7a7.45 7.45 0 1 1 .6 6" /></svg>
-          Replay
-        </button>}
         <span>E ≅ ℙ¹</span>
       </footer>
     </div>
