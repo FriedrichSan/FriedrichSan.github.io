@@ -28,6 +28,10 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
   const [ready, setReady] = useState(false);
   const clusterRef = useRef<HTMLDivElement | null>(null);
   const controlRef = useRef<HTMLButtonElement | null>(null);
+  const stemRef = useRef<HTMLSpanElement | null>(null);
+  const pauseRef = useRef(false);
+  const rotRef = useRef(0);
+  const lastRef = useRef<number | null>(null);
 
   const expanded = hovered || focused || pinned;
   const entries = [
@@ -47,6 +51,17 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
 
   const draw = useCallback(
     (ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => {
+      if (lastRef.current == null) lastRef.current = t;
+      const dt = Math.min(t - lastRef.current, 0.05);
+      lastRef.current = t;
+      if (
+        !pauseRef.current &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        t > ZOOM_OUT + SEG_T
+      ) {
+        rotRef.current += dt * 0.055;
+      }
+
       const cx0 = w / 2;
       const cy0 = h / 2;
       const R = Math.min(w, h) * 0.29;
@@ -71,12 +86,20 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
       }
       strokePath(ctx, pts, RED, 2.8);
 
-      // the single floating control sits at the upper-left of the circle
+      // one floating note-control orbits the circle; it pauses while open
       const el = clusterRef.current;
       if (el) {
-        const a = -Math.PI * 0.75;
+        const a = -Math.PI * 0.75 + rotRef.current;
         el.style.left = `${cx0 + (R + 4) * Math.cos(a)}px`;
         el.style.top = `${cy0 + (R + 4) * Math.sin(a)}px`;
+        const inward = R * 0.64;
+        el.style.setProperty("--p1-in-x", `${-Math.cos(a) * inward}px`);
+        el.style.setProperty("--p1-in-y", `${-Math.sin(a) * inward}px`);
+        const stem = stemRef.current;
+        if (stem) {
+          stem.style.width = `${Math.max(18, inward - 24)}px`;
+          stem.style.transform = `rotate(${a + Math.PI}rad)`;
+        }
       }
     },
     []
@@ -91,6 +114,10 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
     );
     return () => window.clearTimeout(id);
   }, []);
+
+  useEffect(() => {
+    pauseRef.current = expanded;
+  }, [expanded]);
 
   useEffect(() => {
     if (!pinned) return;
@@ -149,16 +176,18 @@ export const CircleScene: React.FC<Props> = ({ onBack }) => {
           }}
         >
           <span className="p1-control-glyph" aria-hidden="true">
-            {expanded ? "×" : "+"}
+            ♪
           </span>
         </button>
 
+        <span
+          ref={stemRef}
+          className="p1-stem"
+          aria-hidden="true"
+          style={{ backgroundColor: RED }}
+        />
+
         <div id={MENU_ID} className="p1-menu" role="menu">
-          <span
-            className="p1-branch"
-            aria-hidden="true"
-            style={{ backgroundColor: RED }}
-          />
           {entries.map(({ key, prefix, item, note }) => (
             <button
               key={key}

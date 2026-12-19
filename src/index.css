@@ -439,34 +439,53 @@ body {
 .p1-control {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow: 0 0 0 4px rgba(246, 241, 230, 0.55);
-  font-family: var(--font-mono, "Courier New", monospace);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition: transform 180ms ease, filter 180ms ease;
 }
 
 .p1-cluster[data-open="true"] .p1-control {
-  transform: scale(1.1);
-  box-shadow: 0 0 0 5px rgba(246, 241, 230, 0.55), 0 0 18px rgba(179, 54, 43, 0.2);
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 9px rgba(179, 54, 43, 0.28));
+}
+
+.p1-control:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 12px rgba(179, 54, 43, 0.5));
 }
 
 .p1-control-glyph {
   display: block;
-  font-size: 17px;
+  font-family: "Apple Symbols", "Noto Music", "Times New Roman", serif;
+  font-size: 32px;
   line-height: 1;
   transform: translateY(-1px);
 }
 
+.p1-stem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: left center;
+  transition: opacity 180ms ease;
+  z-index: 0;
+}
+
+.p1-cluster[data-open="true"] .p1-stem { opacity: 0.42; }
+
 .p1-menu {
   position: absolute;
-  left: 22px;
-  top: 22px;
+  left: 50%;
+  top: 50%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -475,15 +494,18 @@ body {
   max-width: 220px;
   opacity: 0;
   visibility: hidden;
-  transform: translate(-4px, -4px);
+  transform: translate(-50%, -50%)
+    translate(var(--p1-in-x, 0px), var(--p1-in-y, 0px)) scale(0.96);
   pointer-events: none;
+  z-index: 1;
   transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 180ms;
 }
 
 .p1-cluster[data-open="true"] .p1-menu {
   opacity: 1;
   visibility: visible;
-  transform: translate(0, 0);
+  transform: translate(-50%, -50%)
+    translate(var(--p1-in-x, 0px), var(--p1-in-y, 0px)) scale(1);
   pointer-events: auto;
   transition: opacity 180ms ease, transform 180ms ease, visibility 0s;
 }
@@ -497,21 +519,9 @@ body {
   cursor: pointer;
 }
 
-.p1-branch {
-  position: absolute;
-  left: -19px;
-  top: -12px;
-  width: 28px;
-  height: 1px;
-  opacity: 0.45;
-  transform-origin: left center;
-  transform: rotate(45deg);
-  pointer-events: none;
-}
-
 @media (max-width: 640px) {
-  .p1-control { width: 26px; height: 26px; }
-  .p1-control-glyph { font-size: 15px; }
-  .p1-menu { left: 16px; top: 16px; max-width: 160px; gap: 7px; }
+  .p1-control { width: 40px; height: 42px; }
+  .p1-control-glyph { font-size: 28px; }
+  .p1-menu { max-width: 160px; gap: 7px; }
   .p1-menu-item { font-size: 11px; }
 }
