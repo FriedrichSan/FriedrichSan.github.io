@@ -168,6 +168,16 @@ export const talks: Talk[] = [
     href: "/notes/stable-maps-basic-definitions.pdf",
   },
   {
+    id: "uniform-bounds",
+    title: "Uniform bounds for the length of the MMP on blow-ups of ℙ¹-bundles over Wehler varieties",
+    event: "Personal notes",
+    date: "2026",
+    kind: "note",
+    category: "vmrt",
+    abstract: "Explicit bounds on the length of the MMP for klt pairs on certain blow-ups of split ℙ¹-bundles over Wehler varieties and their projective ℚ-factorial small modifications.",
+    href: "/notes/uniform-bounds.pdf",
+  },
+  {
     id: "adjunction-phenomenon-generalized-pairs",
     title: "Adjunction Phenomenon on Generalized Pairs",
     event: "Personal notes",
