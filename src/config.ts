@@ -41,6 +41,16 @@ export function paperSymbol(p: Work) {
 
 export const papers: Work[] = [
   {
+    id: 2,
+    title: "Termination in codimension three for flips of terminal varieties with difficulty zero",
+    kind: "Preprint",
+    year: 2026,
+    href: "https://arxiv.org/abs/2612.32228",
+    label: "arXiv:2612.32228",
+    abstract:
+      "We prove that every sequence of *K*-flips starting from a projective ℚ-factorial Gorenstein terminal variety of dimension at most 6 terminates. We impose no Gorenstein assumption on the subsequent models. More generally, let *X* be a projective ℚ-factorial terminal variety of arbitrary dimension. Suppose that Shokurov’s difficulty *d*(*X*) vanishes. Then in any sequence of *K*-flips starting from *X*, only finitely many steps have a flipping or flipped locus with an irreducible component of codimension 2 or 3.",
+  },
+  {
     id: 1,
     title: "Log abundance via pluricanonical nonvanishing",
     kind: "Preprint",
