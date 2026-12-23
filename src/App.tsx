@@ -54,7 +54,7 @@ function App() {
             a homepage, resolved by blow-up
           </div>
           <a
-            href="/minimal.html"
+            href={import.meta.env.VITE_MINIMAL_URL}
             className="site-link minimal-link pointer-events-auto"
           >
             Minimal Model Version

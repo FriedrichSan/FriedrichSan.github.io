@@ -42,4 +42,5 @@ export function syncMinimalPapers(file: string) {
   lines.push("    </ul>");
   const next = html.slice(0, begin) + lines.join("\n") + "\n" + html.slice(finish);
   if (next !== html) writeFileSync(file, next);
+  return next;
 }
