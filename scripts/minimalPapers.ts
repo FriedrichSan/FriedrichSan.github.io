@@ -25,8 +25,8 @@ export function syncMinimalPapers(file: string) {
     const authors = p.coauthors ? " (with " + escapeHtml(p.coauthors) + ")" : "";
     lines.push(
       '      <li id="p' + p.id + '">',
-      '        <a href="' + escapeHtml(p.href) + '">' + escapeHtml(p.title) + '</a>' + authors + ",",
-      "        " + escapeHtml(p.label) + ", " + p.year + ".",
+      '        <a href="' + escapeHtml(p.pdfHref) + '">' + escapeHtml(p.title) + '</a>' + authors + ",",
+      '        <a href="' + escapeHtml(p.href) + '">' + escapeHtml(p.label) + '</a>, ' + p.year + ".",
     );
     if (p.notes?.length) {
       lines.push("        <ul>");

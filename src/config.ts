@@ -25,6 +25,7 @@ export interface Work {
   year: number;
   coauthors?: string;
   href: string;
+  pdfHref: string;
   label: string;
   abstract?: string;
   notes?: {
@@ -39,14 +40,22 @@ export function paperSymbol(p: Work) {
   return "P" + String(p.id).replace(/\d/g, (n) => "₀₁₂₃₄₅₆₇₈₉"[Number(n)]);
 }
 
+// 标题直达 PDF，编号打开详情页。两个链接使用同一版本。
+function arXiv(id: string) {
+  return {
+    pdfHref: `https://arxiv.org/pdf/${id}`,
+    href: `https://arxiv.org/abs/${id}`,
+    label: "arXiv:" + id.replace(/v\d+$/, ""),
+  };
+}
+
 export const papers: Work[] = [
   {
     id: 2,
     title: "Termination in codimension three for flips of terminal varieties with difficulty zero",
     kind: "Preprint",
     year: 2026,
-    href: "https://arxiv.org/abs/2612.32228",
-    label: "arXiv:2612.32228",
+    ...arXiv("2612.32228"),
     abstract:
       "We prove that every sequence of *K*-flips starting from a projective ℚ-factorial Gorenstein terminal variety of dimension at most 6 terminates. We impose no Gorenstein assumption on the subsequent models. More generally, let *X* be a projective ℚ-factorial terminal variety of arbitrary dimension. Suppose that Shokurov’s difficulty *d*(*X*) vanishes. Then in any sequence of *K*-flips starting from *X*, only finitely many steps have a flipping or flipped locus with an irreducible component of codimension 2 or 3.",
   },
@@ -56,8 +65,7 @@ export const papers: Work[] = [
     kind: "Preprint",
     year: 2026,
     coauthors: "Zhengyu Hu and Kefeng Liu",
-    href: "https://arxiv.org/abs/2612.25116v1",
-    label: "arXiv:2612.25116",
+    ...arXiv("2612.25116v1"),
     abstract:
       "We give a short proof of the good minimal model theorem over ℂ, combining OpenAI’s nonvanishing argument with the Cao–Păun extension theorem for dlt pairs. A log canonical pair (*X*, *B*) with an ℝ-boundary, projective over a quasi-projective variety *Z*, has a good minimal model over *Z* if *K*_{X} + *B* is pseudo-effective over *Z*. For smooth projective *X* with *K*_{X} pseudo-effective, we deduce pluricanonical nonvanishing from the existence of good minimal models in lower dimensions. If κ(*X*) = −∞, ordinary jets on a projective bundle over *X* × *X* give divisors on *X* whose multiplicities exceed a volume bound.",
     notes: [

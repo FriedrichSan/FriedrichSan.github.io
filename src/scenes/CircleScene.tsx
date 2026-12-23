@@ -28,7 +28,7 @@ function PaperEntry({ paper }: { paper: Work }) {
   return (
     <div className={styles.entry}>
       <h1 id="paper-title" aria-live="polite" aria-atomic="true">
-        <a href={paper.href} target="_blank" rel="noopener">{paper.title}</a>
+        <a href={paper.pdfHref} target="_blank" rel="noopener">{paper.title}</a>
       </h1>
       {paper.coauthors && <p className={styles.authors}><i>with</i> {paper.coauthors}</p>}
       <div className={styles.links}>
