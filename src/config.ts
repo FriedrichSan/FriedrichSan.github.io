@@ -212,8 +212,8 @@ export const talks: Talk[] = [
     date: "2026",
     kind: "note",
     category: "modern-mmp",
-    abstract: "Chapter 3 of Canonical Bundle Formula. A detailed account of Hu's rational polytope argument for lc-trivial fibrations and its applications to abundance.",
-    href: "/notes/hu-rational-polytope-decomposition-method.pdf",
+    abstract: "A detailed account of Hu's rational polytope argument for lc-trivial fibrations and its applications to abundance.",
+    href: "/notes/hu-rational-polytope-decomposition-method.pdf?v=c2c7a9cd8ab3",
   },
   {
     id: "adjunction-phenomenon-generalized-pairs",
