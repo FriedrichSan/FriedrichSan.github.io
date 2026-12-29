@@ -127,7 +127,15 @@ export const NodeScene: React.FC<Props> = ({ onBlowup }) => {
         open={aboutOpen}
         onClose={() => setAboutOpen(false)}
         kicker="the point (0,0)"
-        title={`${site.name} — ${site.tagline}`}
+        title={
+          <>
+            <span className="inline-flex items-center gap-[0.28em] whitespace-nowrap">
+              {site.name}
+              <img src="/mushroom-cat.webp" alt="" width="156" height="132" className="h-auto w-[1.3em]" />
+            </span>
+            {" — "}{site.tagline}
+          </>
+        }
       >
         {site.bio.map((p, i) => (
           <p key={i} className="mb-3">
