@@ -203,7 +203,7 @@ export const talks: Talk[] = [
     kind: "note",
     category: "interesting-examples",
     abstract: "Two simply connected Calabi–Yau threefolds in the same smooth projective family that are neither derived equivalent nor birational.",
-    href: "/notes/quadratic-twists-and-derived-torelli.pdf?v=0186b6cab9c2",
+    href: "/notes/quadratic-twists-and-derived-torelli.pdf?v=f03b3ecf9c83",
   },
   {
     id: "uniform-bounds",
