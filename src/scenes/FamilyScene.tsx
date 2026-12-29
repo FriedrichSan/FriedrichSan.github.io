@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { noteGroups, talks, type Talk } from "@/config";
+import { noteGroups, talks } from "@/config";
 import { Card } from "@/components/Card";
 import { clamp01, lerp, INK, RED, useStage } from "@/lib/stage";
 import { sampleFamilySlerp, slerpProgress, slerpSpread, SLERP_DURATION } from "@/lib/curveFamilySlerp";
@@ -7,7 +7,7 @@ import "./family.css";
 
 type Pt = [number, number];
 
-/* the seven members drawn at rest: −1 and +1 are the two marked ones */
+/* The seven members at rest. Each notes section marks one member. */
 const PARAMETERS = [-1, -0.65, -0.32, 0, 0.32, 0.65, 1];
 const SAMPLES = 320;
 const MORPH = 1.40;     // the strict transform turns into the family's pose
@@ -59,6 +59,8 @@ const FROZEN = (() => {
   return Number.isFinite(value) && value >= 0 ? Math.min(12, value) : null;
 })();
 
+const noteCount = (count: number) => String(count).padStart(2, "0") + (count === 1 ? " note" : " notes");
+
 export function FamilyScene({ onBack }: { onBack: () => void }) {
   const groups = useMemo(() => {
     const list = noteGroups.map(group => ({
@@ -73,14 +75,18 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
     const right = list.filter(g => g.parameter > 0).sort((a, b) => b.parameter - a.parameter);
     return list.map(group => ({
       ...group,
-      q: group.parameter < 0
+      q: "markerQ" in group ? group.markerQ : group.parameter < 0
         ? 0.06 + left.findIndex(g => g.id === group.id) * 0.08
         : group.parameter > 0
           ? 0.94 - right.findIndex(g => g.id === group.id) * 0.08
           : 0.5,
     })).sort((a, b) => a.number - b.number);
   }, []);
-  const [panel, setPanel] = useState<{ id: string; title: string; kicker: string; notes: Talk[] } | null>(null);
+  const [panel, setPanel] = useState<(typeof groups)[number] | null>(() => {
+    if (!import.meta.env.DEV) return null;
+    const id = new URLSearchParams(location.search).get("panel");
+    return groups.find(g => g.id === id && g.notes.length) ?? null;
+  });
   /* two entrances, picked at random each time the scene is opened */
   const [variant] = useState<"turn" | "slerp">(() => {
     if (import.meta.env.DEV) {
@@ -98,16 +104,7 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
   const phaseRef = useRef<HTMLSpanElement>(null);
   const clock = useRef({ age: 0, last: 0, ready: false });
   const paths = useRef(new Map<string, Pt[]>());
-  const state = useRef({ hovered, paused, reduced, selected: !!panel });
-  state.current = { hovered, paused, reduced, selected: !!panel };
-
-  useEffect(() => {
-    if (import.meta.env.DEV) {
-      const id = new URLSearchParams(location.search).get("panel");
-      const group = groups.find(g => g.id === id);
-      if (group?.notes.length) setPanel({ id: group.id, title: group.title, kicker: `${String(group.notes.length).padStart(2, "0")} ${group.notes.length === 1 ? "note" : "notes"} · personal notes`, notes: group.notes });
-    }
-  }, [groups]);
+  const markers = useRef(new Map<string, Pt>());
 
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
@@ -121,7 +118,7 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
   const draw = useCallback((ctx: CanvasRenderingContext2D, w: number, h: number, time: number) => {
     const root = rootRef.current;
     if (!root) return;
-    const s = state.current;
+    const s = { hovered, paused, reduced, selected: !!panel };
     const dt = clock.current.last ? Math.min(0.06, time - clock.current.last) : 0;
     clock.current.last = time;
     if (!s.paused && !s.selected && FROZEN === null) clock.current.age += dt;
@@ -155,6 +152,7 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
     };
 
     paths.current.clear();
+    markers.current.clear();
 
     /* the seam: at progress 0 both entrances reproduce the blow-up's last frame.
        On phones the canvas is a smaller box inside the page, so the blow-up's
@@ -162,12 +160,21 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
     const vw = window.innerWidth, vh = window.innerHeight;
     const box = ctx.canvas.getBoundingClientRect();
     const s0 = Math.min(vw / 5.0, vh / 5.2);
-    const sf = landscape
-      ? Math.min(w * 0.34, h * 0.30)
-      : compact ? Math.min(w * 0.42, h * 0.27) : Math.min(w * 0.24, (h - 230) * 0.29);
-    const famCx = compact ? w * 0.50 : w * 0.58;
+    /* The settled family extends about 1.9 units left and 1.1 right.
+       On desktop move the left rail out first, then scale the drawing. */
+    const columnWidth = cardRefs.current[0]?.offsetWidth ?? 0;
+    const desktopScale = (h - 230) * 0.29;
+    const clearance = w * 0.58 - columnWidth - 24;
+    const leftRail = Math.max(w * 0.045, Math.min(w * 0.11, clearance - 1.92 * desktopScale));
+    const sf = compact
+      ? Math.min(w * 0.31, h * (landscape ? 0.30 : 0.27))
+      : Math.min(desktopScale, (clearance - leftRail) / 1.92);
+    const famCx = compact ? w * 0.50 + sf * 0.39 : w * 0.58;
     const famCy = compact ? h * 0.52 : h * 0.51;
     const settledProject = ([X, Y]: Pt): Pt => [famCx + X * sf, famCy - Y * sf];
+    const onCurve = (q: number, parameter: number) => settledProject(
+      gpt ? sampleFamilySlerp(q, parameter, age, s.reduced).point : familyPoint(q, parameter, 1, idle)
+    );
 
     /* marked members last, so they sit on top */
     const members = [...PARAMETERS].sort((a, b) => Number(Math.abs(a) === 1) - Number(Math.abs(b) === 1));
@@ -237,16 +244,17 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
     }
 
     /* the marked points, their names, their leaders */
-    type Anchor = { id: string; index: number; parameter: number; symbol: string; mx: number; my: number; sx: number; sy: number; card: HTMLElement; cw: number; ch: number; cardIn: number };
+    type Anchor = { id: string; parameter: number; mx: number; my: number; sy: number; card: HTMLElement; cw: number; ch: number; cardIn: number };
     const anchors: Anchor[] = [];
 
     groups.forEach((group, index) => {
       const card = cardRefs.current[index];
       if (!card) return;
       const q = group.q;
-      const [mx, my] = settledProject(familyPoint(q, group.parameter, 1, idle));
-      const [sx, sy] = settledProject(familyPoint(q, group.parameter, 1, 0));
+      const [mx, my] = onCurve(q, group.parameter);
+      const [, sy] = settledProject(familyPoint(q, group.parameter, 1, 0));
       const cardIn = smooth(clamp01((age - revealAt - index * 0.1) / 0.9));
+      if (notesIn > 0.65) markers.current.set(group.id, [mx, my]);
 
       ctx.globalAlpha = notesIn;
       ctx.beginPath();
@@ -255,13 +263,16 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
       ctx.fill();
       ctx.font = `italic ${compact ? 13 : 14}px Georgia, serif`;
       ctx.fillStyle = "#6c4a41";
-      ctx.fillText(group.symbol, mx + 9, my - 9);
+      if (group.parameter === -1) ctx.fillText(group.symbol, mx + 5, my + 14);
+      else if (group.parameter < 0) ctx.fillText(group.symbol, mx - 13, my - 10 - sf * 0.09);
+      else if (sy > famCy) ctx.fillText(group.symbol, mx + 13, my + 2);
+      else ctx.fillText(group.symbol, mx + 9, my - 7);
       ctx.globalAlpha = 1;
 
       /* a small traveller drifting along the marked curve */
       if (notesIn >= 1) {
         const t = ((age * 0.035 + index * 0.43) % 0.9) + 0.04;
-        const [dx, dy] = settledProject(familyPoint(t, group.parameter, 1, idle));
+        const [dx, dy] = onCurve(t, group.parameter);
         ctx.beginPath();
         ctx.arc(dx, dy, 5.4, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(43,95,168,0.16)";
@@ -275,7 +286,7 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
         ctx.globalAlpha = 1;
       }
 
-      anchors.push({ id: group.id, index, parameter: group.parameter, symbol: group.symbol, mx, my, sx, sy, card, cw: card.offsetWidth, ch: card.offsetHeight, cardIn });
+      anchors.push({ id: group.id, parameter: group.parameter, mx, my, sy, card, cw: card.offsetWidth, ch: card.offsetHeight, cardIn });
     });
 
     if (compact) {
@@ -291,24 +302,26 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
         [anchors.filter(a => a.parameter > 0).sort((a, b) => a.sy - b.sy), "right"],
       ];
       for (const [list, side] of columns) {
-        let floor = side === "left" ? 230 : 92;
+        let floor = side === "left" ? Math.min(230, h * 0.34) : 92;
         for (const a of list) {
-          /* keep the left column on a quiet rail instead of letting cards drift
-             toward the curves as markers spread along a member */
-          const rail = Math.max(32, Math.min(w * 0.11, w - a.cw - 32));
+          /* Give the right column a shared edge and leave the loop open. */
           const left = side === "left"
-            ? rail
-            : Math.max(32, Math.min(w - a.cw - 32, a.sx + 58));
-          const wanted = side === "left" ? a.sy - a.ch - 22 : a.sy - 24;
+            ? leftRail
+            : Math.min(w - a.cw - 32, famCx + 0.75 * sf + 48);
+          const wanted = side === "left" ? a.sy - a.ch - 22 - sf * 0.18
+            : a.sy < famCy ? Math.min(a.sy - 24, famCy - 0.15 * sf - a.ch - 20)
+            : famCy + 0.55 * sf;
           const top = Math.min(Math.max(wanted, floor), h - a.ch - 26);
           a.card.style.left = `${left}px`;
           a.card.style.top = `${top}px`;
           a.card.style.opacity = String(a.cardIn);
           a.card.style.pointerEvents = a.cardIn > 0.7 ? "auto" : "none";
-          floor = top + a.ch + 14;
+          floor = top + a.ch + Math.max(14, 0.22 * sf);
 
           if (notesIn > 0) {
-            const edge: Pt = side === "left" ? [left + a.cw + 13, top + a.ch - 14] : [left - 13, top + 22];
+            const edge: Pt = side === "left"
+              ? [left + a.cw + 13, top + (a.parameter === -1 ? 22 : a.ch - 14)]
+              : [left - 13, top + 22];
             const on = s.hovered === a.id;
             stroke([[a.mx, a.my], edge], on ? RED : "#8a8275", 0.8, a.cardIn * (on ? 0.8 : 0.5));
           }
@@ -322,7 +335,7 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
     }
     root.dataset.animationTime = age.toFixed(2);
     if (notesIn >= 0.7 && !clock.current.ready) { clock.current.ready = true; setReady(true); }
-  }, [groups, variant]);
+  }, [groups, variant, hovered, paused, reduced, panel]);
 
   const canvasRef = useStage(draw);
 
@@ -330,6 +343,12 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
     const rect = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - rect.left, y = event.clientY - rect.top;
     let best: string | null = null, bestD = 24;
+    /* A tap near a dot belongs to that topic, even where the curves converge. */
+    for (const [id, [mx, my]] of markers.current) {
+      const d = Math.hypot(mx - x, my - y);
+      if (d < bestD) { bestD = d; best = id; }
+    }
+    if (bestD < 15) return best;
     for (const [id, pts] of paths.current) {
       let d = Infinity;
       for (const p of pts) d = Math.min(d, Math.hypot(p[0] - x, p[1] - y));
@@ -337,13 +356,6 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
     }
     return best;
   };
-
-  const openGroup = (group: { id: string; title: string; notes: Talk[] }) => setPanel({
-    id: group.id,
-    title: group.title,
-    kicker: `${String(group.notes.length).padStart(2, "0")} ${group.notes.length === 1 ? "note" : "notes"} · personal notes`,
-    notes: group.notes,
-  });
 
   const replay = () => {
     clock.current = { age: 0, last: 0, ready: false };
@@ -380,7 +392,7 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
             onClick={event => {
               const id = pick(event);
               const group = groups.find(g => g.id === id);
-              if (group?.notes.length) openGroup(group);
+              if (group?.notes.length) setPanel(group);
             }}
             style={{ cursor: groups.some(g => g.id === hovered && g.notes.length) ? "pointer" : "default" }}
           />
@@ -398,14 +410,14 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
           >
             <div className="family-card-topline">
               <span className="family-card-symbol">{group.symbol}<sub>α</sub></span>
-              <span>{String(group.number).padStart(2, "0")} NOTES</span>
+              <span>{noteCount(group.notes.length)}</span>
             </div>
             <h2>{group.title}</h2>
             <p className="family-card-subtitle">{group.subtitle}</p>
             <div className="family-card-rule" />
             <div className="family-card-actions">
               {group.notes.length > 0 ? (
-                <button type="button" onClick={() => openGroup(group)} disabled={!ready}>
+                <button type="button" onClick={() => setPanel(group)} disabled={!ready}>
                   Open the notes <span aria-hidden="true">→</span>
                 </button>
               ) : (
@@ -429,7 +441,7 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
           open={!!panel}
           onClose={() => setPanel(null)}
           title={panel?.title ?? ""}
-          kicker={panel?.kicker}
+          kicker={panel ? noteCount(panel.notes.length) + " · personal notes" : undefined}
         >
           {panel && panel.notes.length > 1 && (
             <ul className="family-note-list">

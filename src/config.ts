@@ -96,7 +96,7 @@ export interface Talk {
 // 方向 —— 每个方向在曲线族里占一条曲线。
 // parameter ∈ [-1, 1]：负数画在左边、正数画在右边；曲线只有 7 条
 // （-1, -0.65, -0.32, 0, 0.32, 0.65, 1），所以最多 6 个方向（0 留给过场那条曲线）。
-// number 是卡片上的方向编号，与曲线位置无关，按加入方向的先后排。
+// number 用来排列方向，markerQ 可指定标记在该曲线上的位置（0 到 1）。
 export const noteGroups = [
   {
     id: "birational",
@@ -113,6 +113,7 @@ export const noteGroups = [
     subtitle: "flips, termination & abundance",
     symbol: "M",
     parameter: -0.5,
+    markerQ: 0.10,
   },
   {
     id: "vmrt",
@@ -121,6 +122,15 @@ export const noteGroups = [
     subtitle: "assorted topics",
     symbol: "O",
     parameter: 1,
+  },
+  {
+    id: "interesting-examples",
+    number: 4,
+    title: "Interesting examples",
+    subtitle: "quadratic twists & Wehler varieties",
+    symbol: "E",
+    parameter: 0.65,
+    markerQ: 0.41,
   },
 ] as const;
 
@@ -186,12 +196,22 @@ export const talks: Talk[] = [
     href: "/notes/stable-maps-basic-definitions.pdf",
   },
   {
+    id: "quadratic-twists-and-derived-torelli",
+    title: "Quadratic twists and the derived Torelli problem for Calabi–Yau threefolds",
+    event: "Personal notes",
+    date: "2026",
+    kind: "note",
+    category: "interesting-examples",
+    abstract: "Two simply connected Calabi–Yau threefolds in the same smooth projective family that are neither derived equivalent nor birational.",
+    href: "/notes/quadratic-twists-and-derived-torelli.pdf?v=0186b6cab9c2",
+  },
+  {
     id: "uniform-bounds",
     title: "Uniform bounds for the length of the MMP on blow-ups of ℙ¹-bundles over Wehler varieties",
     event: "Personal notes",
     date: "2026",
     kind: "note",
-    category: "vmrt",
+    category: "interesting-examples",
     abstract: "Explicit bounds on the length of the MMP for klt pairs on certain blow-ups of split ℙ¹-bundles over Wehler varieties and their projective ℚ-factorial small modifications.",
     href: "/notes/uniform-bounds.pdf",
   },
