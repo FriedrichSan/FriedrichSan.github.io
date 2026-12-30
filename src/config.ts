@@ -145,6 +145,16 @@ export const noteGroups = [
 
 export const talks: Talk[] = [
   {
+    id: "nakayama-zariski-decomposition",
+    title: "Noboru Nakayama — Zariski-decomposition and Abundance",
+    event: "Working transcription",
+    date: "2004",
+    kind: "note",
+    category: "revised-textbooks",
+    abstract: "Working transcription of the 2004 text, with editorial notes after the index.",
+    href: "/notes/nakayama.pdf?v=41c34cec1f9e",
+  },
+  {
     id: "birational-geometry-seminar",
     title: "Birational Geometry Seminar",
     event: "Personal notes",

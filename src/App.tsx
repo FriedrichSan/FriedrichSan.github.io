@@ -45,9 +45,10 @@ function App() {
       <header className={`site-header pointer-events-none absolute left-0 right-0 top-0 z-40 flex items-baseline justify-between px-6 py-4 ${scene === "family" ? "family-header" : ""}`}>
         <button
           onClick={() => leavePapers("node")}
-          className="site-name pointer-events-auto text-stone-800 hover:text-red-800"
+          className="site-name pointer-events-auto inline-flex items-center gap-[0.28em] whitespace-nowrap text-stone-800 hover:text-red-800"
         >
           {site.name}
+          <img src="/mushroom-cat.webp" alt="" width="156" height="132" className="h-auto w-[1.3em]" />
         </button>
         <div className="flex items-baseline gap-5">
           <div className="site-tagline hidden sm:block">

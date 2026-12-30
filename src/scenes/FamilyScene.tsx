@@ -59,7 +59,11 @@ const FROZEN = (() => {
   return Number.isFinite(value) && value >= 0 ? Math.min(12, value) : null;
 })();
 
-const noteCount = (count: number) => String(count).padStart(2, "0") + (count === 1 ? " note" : " notes");
+function entryCount(group: { id: string; notes: readonly unknown[] }) {
+  const count = group.notes.length;
+  const unit = group.id === "revised-textbooks" ? "textbook" : "note";
+  return String(count).padStart(2, "0") + " " + unit + (count === 1 ? "" : "s");
+}
 
 export function FamilyScene({ onBack }: { onBack: () => void }) {
   const groups = useMemo(() => {
@@ -412,7 +416,7 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
           >
             <div className="family-card-topline">
               <span className="family-card-symbol">{group.symbol}<sub>α</sub></span>
-              <span>{noteCount(group.notes.length)}</span>
+              <span>{entryCount(group)}</span>
             </div>
             <h2>{group.title}</h2>
             <p className="family-card-subtitle">{group.subtitle}</p>
@@ -420,7 +424,7 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
             <div className="family-card-actions">
               {group.notes.length > 0 ? (
                 <button type="button" onClick={() => setPanel(group)} disabled={!ready}>
-                  Open the notes <span aria-hidden="true">→</span>
+                  {group.id === "revised-textbooks" ? "Browse textbooks" : "Open the notes"} <span aria-hidden="true">→</span>
                 </button>
               ) : (
                 <span className="family-card-pending">notes forthcoming</span>
@@ -443,7 +447,7 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
           open={!!panel}
           onClose={() => setPanel(null)}
           title={panel?.title ?? ""}
-          kicker={panel ? noteCount(panel.notes.length) + " · personal notes" : undefined}
+          kicker={panel ? entryCount(panel) + " · " + (panel.id === "revised-textbooks" ? panel.subtitle : "personal notes") : undefined}
         >
           {panel && panel.notes.length > 1 && (
             <ul className="family-note-list">
@@ -462,7 +466,9 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
               <p className="family-note-single-title">{panel.notes[0].title}</p>
               <p className="mb-5">{panel.notes[0].abstract}</p>
               {panel.notes[0].href
-                ? <a href={panel.notes[0].href} target="_blank" rel="noreferrer" className="family-card-link">Read the notes <span aria-hidden="true">↗</span></a>
+                ? <a href={panel.notes[0].href} target="_blank" rel="noreferrer" className="family-card-link">
+                    {panel.id === "revised-textbooks" ? "Open PDF" : "Read the notes"} <span aria-hidden="true">↗</span>
+                  </a>
                 : <p className="family-pdf-pending">This PDF has not been uploaded yet.</p>}
             </>
           )}
