@@ -132,6 +132,15 @@ export const noteGroups = [
     parameter: 0.65,
     markerQ: 0.41,
   },
+  {
+    id: "revised-textbooks",
+    number: 5,
+    title: "Revised Textbooks",
+    subtitle: "revisions & annotations",
+    symbol: "R",
+    parameter: 0.32,
+    markerQ: 0.91,
+  },
 ] as const;
 
 export const talks: Talk[] = [

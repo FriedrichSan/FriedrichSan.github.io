@@ -302,21 +302,22 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
         [anchors.filter(a => a.parameter > 0).sort((a, b) => a.sy - b.sy), "right"],
       ];
       for (const [list, side] of columns) {
+        const gap = Math.max(14, 0.22 * sf);
         let floor = side === "left" ? Math.min(230, h * 0.34) : 92;
         for (const a of list) {
-          /* Give the right column a shared edge and leave the loop open. */
+          /* The loop reaches 1.1 units right. Keep the upper leaders above it. */
           const left = side === "left"
             ? leftRail
-            : Math.min(w - a.cw - 32, famCx + 0.75 * sf + 48);
+            : Math.min(w - a.cw - 32, famCx + 1.12 * sf + 32);
           const wanted = side === "left" ? a.sy - a.ch - 22 - sf * 0.18
-            : a.sy < famCy ? Math.min(a.sy - 24, famCy - 0.15 * sf - a.ch - 20)
+            : a.sy < famCy ? Math.min(a.sy - 24, famCy - 0.16 * sf - a.ch - gap - 34)
             : famCy + 0.55 * sf;
           const top = Math.min(Math.max(wanted, floor), h - a.ch - 26);
           a.card.style.left = `${left}px`;
           a.card.style.top = `${top}px`;
           a.card.style.opacity = String(a.cardIn);
           a.card.style.pointerEvents = a.cardIn > 0.7 ? "auto" : "none";
-          floor = top + a.ch + Math.max(14, 0.22 * sf);
+          floor = top + a.ch + gap;
 
           if (notesIn > 0) {
             const edge: Pt = side === "left"
@@ -404,6 +405,7 @@ export function FamilyScene({ onBack }: { onBack: () => void }) {
             key={group.id}
             ref={el => { cardRefs.current[index] = el; }}
             className={`family-card family-card-${group.id}`}
+            data-side={group.parameter > 0 ? "right" : "left"}
             data-active={hovered === group.id}
             onPointerEnter={() => setHovered(group.id)}
             onPointerLeave={() => setHovered(null)}

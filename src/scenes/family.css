@@ -122,6 +122,12 @@
   opacity: 0;
 }
 
+@media (min-width: 900px) {
+  .family-card:where([data-side="right"]) {
+    width: min(330px, 23vw - 16px);
+  }
+}
+
 @media (hover: hover) {
   .family-card {
     transition: transform 360ms cubic-bezier(0.2, 0.75, 0.25, 1);
