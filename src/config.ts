@@ -74,7 +74,7 @@ export const papers: Work[] = [
         title: "Volume bound for vanishing orders",
         abstract:
           "Jets, the Seshadri constant and moving base components. Notes on Section 5 of Log abundance via pluricanonical nonvanishing.",
-        href: "/notes/volume-bound-for-vanishing-orders.pdf?v=bd35617ba29d",
+        href: "/notes/volume-bound-for-vanishing-orders.pdf?v=af288de4cae5",
       },
     ],
   },
