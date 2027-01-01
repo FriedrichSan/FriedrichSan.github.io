@@ -50,8 +50,43 @@
         "mainEntityOfPage": "https://friedrichsan.github.io/minimal.html"
       }
     </script>
+    <style>
+      body {
+        position: relative;
+      }
+
+      .calligraphy-bg {
+        position: absolute;
+        top: 12px;
+        right: clamp(16px, 4vw, 56px);
+        width: clamp(135px, 16vw, 210px);
+        height: auto;
+        opacity: 0.22;
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-select: none;
+        z-index: -1;
+      }
+
+      @media (max-width: 640px) {
+        .calligraphy-bg {
+          top: 0;
+          right: 4px;
+          width: 122px;
+          opacity: 0.15;
+        }
+      }
+    </style>
   </head>
   <body>
+    <img
+      class="calligraphy-bg"
+      src="/calligraphy-yongmei.png"
+      alt=""
+      aria-hidden="true"
+      width="390"
+      height="1200"
+    />
     <h1 style="display: flex; align-items: center; gap: 0.38em">
       YunKai Ji
       <img src="/mushroom-cat.webp" alt="" width="156" height="132" style="width: 1.4em; height: auto" />
